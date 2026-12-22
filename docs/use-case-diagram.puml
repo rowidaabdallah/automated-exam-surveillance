@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+skinparam dpi 150
+skinparam shadowing false
+skinparam nodesep 20
+skinparam ranksep 90
+
+actor User
+actor Admin
+actor Proctor
+actor "IP Camera" as Cam
+actor "AI Detection Service" as AI
+
+User <|-- Admin
+User <|-- Proctor
+
+rectangle "Invigi: AI Exam Proctoring System" {
+  usecase "Login" as Login
+  usecase "Manage Users" as U1
+  usecase "Manage Classrooms" as U2
+  usecase "Manage Cameras" as U3
+  usecase "View Activity Logs" as U4
+  usecase "View Admin Dashboard" as U5
+  usecase "Start Exam Session" as P1
+  usecase "End Exam Session" as P2
+  usecase "Monitor Live Cameras" as P3
+  usecase "Review Alerts" as P4
+  usecase "Confirm Violation" as P4a
+  usecase "Mark False Alarm" as P4b
+  usecase "View Session Report" as P5
+  usecase "View Proctor Dashboard" as P6
+  usecase "Submit Detection" as D1
+  usecase "Validate Session\nand Camera" as D2
+  usecase "Create Alert" as D3
+  usecase "Discover Active\nSessions and Cameras" as D4
+}
+
+User -- Login
+Admin -- U1
+Admin -- U2
+Admin -- U3
+Admin -- U4
+Admin -- U5
+Proctor -- P1
+Proctor -- P2
+Proctor -- P3
+Proctor -- P4
+Proctor -- P5
+Proctor -- P6
+
+P4 <.. P4a : <<extend>>
+P4 <.. P4b : <<extend>>
+D1 ..> D2 : <<include>>
+D1 <.. D3 : <<extend>>
+note right of D3 : confidence >= 0.60, suspicious type,\nno duplicate in 2 min
+
+D1 -- AI
+D4 -- AI
+D1 -- Cam
+@enduml
