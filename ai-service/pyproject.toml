@@ -1,0 +1,12 @@
+[tool.ruff]
+# Lab 6: static analysis for the Python AI service.
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "__pycache__", "models"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["T201"]
