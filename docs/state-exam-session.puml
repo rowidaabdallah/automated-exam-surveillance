@@ -1,0 +1,12 @@
+@startuml
+hide empty description
+skinparam shadowing false
+
+[*] --> ACTIVE : startSession(classroomId)\n/ create session, classroom -> IN_SESSION\n[classroom AVAILABLE, no ACTIVE session]
+ACTIVE --> COMPLETED : endSession(id)\n/ set endTime, classroom -> AVAILABLE\n[session is ACTIVE]
+COMPLETED --> [*]
+
+state SCHEDULED #F5F5F5 {
+}
+note right of SCHEDULED : SCHEDULED exists in the SessionStatus enum\nbut no code path ever sets it (unreachable state).
+@enduml

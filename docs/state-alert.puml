@@ -1,0 +1,13 @@
+@startuml
+hide empty description
+skinparam shadowing false
+
+[*] --> PENDING : ingest detection\n[confidence >= 0.60, type in suspicious list,\nno duplicate alert in 2 min]
+PENDING --> REVIEWED : PATCH status\n(proctor)
+PENDING --> CONFIRMED : PATCH status\n(proctor)
+PENDING --> FALSE_POSITIVE : PATCH status\n(proctor)
+REVIEWED --> CONFIRMED : PATCH status
+REVIEWED --> FALSE_POSITIVE : PATCH status
+CONFIRMED --> [*]
+FALSE_POSITIVE --> [*]
+@enduml

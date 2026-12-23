@@ -1,0 +1,8 @@
+@startuml
+hide empty description
+skinparam shadowing false
+
+[*] --> OFFLINE : createCamera\n(no status given)
+OFFLINE --> ONLINE : updateCamera\n(status = ONLINE)
+ONLINE --> OFFLINE : updateCamera\n(status = OFFLINE)
+@enduml
