@@ -1,0 +1,106 @@
+@startuml
+skinparam dpi 150
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam nodesep 70
+skinparam ranksep 80
+hide circle
+
+class User {
+  -id: Long
+  -fullName: String
+  -email: String
+  -password: String
+  -role: Role
+  -active: boolean
+  -createdAt: Instant
+  +deactivate(): void
+}
+class Classroom {
+  -id: Long
+  -name: String
+  -building: String
+  -capacity: Integer
+  -status: ClassroomStatus
+}
+class Camera {
+  -id: Long
+  -name: String
+  -streamUrl: String
+  -status: CameraStatus
+}
+class ExamSession {
+  -id: Long
+  -startTime: Instant
+  -endTime: Instant
+  -status: SessionStatus
+  +end(): void
+}
+class Detection {
+  -id: Long
+  -trackingId: String
+  -objectType: String
+  -confidence: Double
+  -detectedAt: Instant
+  -createdAt: Instant
+}
+class Alert {
+  -id: Long
+  -trackingId: String
+  -objectType: String
+  -confidence: Double
+  -detectedAt: Instant
+  -status: AlertStatus
+  -reviewedAt: Instant
+  -frameJpeg: byte[]
+  -boxX1, boxY1, boxX2, boxY2: Double
+  -createdAt: Instant
+  +review(status: AlertStatus, by: User): void
+}
+class ActivityLog {
+  -id: Long
+  -activity: String
+  -timestamp: Instant
+}
+
+enum Role {
+  ADMIN
+  PROCTOR
+}
+enum ClassroomStatus {
+  AVAILABLE
+  UNAVAILABLE
+  IN_SESSION
+}
+enum CameraStatus {
+  ONLINE
+  OFFLINE
+}
+enum SessionStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+}
+enum AlertStatus {
+  PENDING
+  REVIEWED
+  CONFIRMED
+  FALSE_POSITIVE
+}
+
+Classroom "1" o-- "0..*" Camera : has
+Classroom "1" -- "0..*" ExamSession : hosts
+User "1" -- "0..*" ExamSession : starts >
+ExamSession "1" -- "0..*" Detection : records
+ExamSession "1" -- "0..*" Alert : raises
+Camera "1" -- "0..*" Detection : captures
+Camera "1" -- "0..*" Alert : source of
+User "0..1" -- "0..*" Alert : reviews >
+User "0..1" -- "0..*" ActivityLog : performs >
+
+User ..> Role
+Classroom ..> ClassroomStatus
+Camera ..> CameraStatus
+ExamSession ..> SessionStatus
+Alert ..> AlertStatus
+@enduml

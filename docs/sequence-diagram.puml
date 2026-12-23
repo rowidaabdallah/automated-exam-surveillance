@@ -1,0 +1,39 @@
+@startuml
+actor Proctor
+participant FrontendUI
+participant BackendAPI
+participant AIService
+database Database
+
+== 1. Start Exam Session ==
+Proctor -> FrontendUI : Start Session (classroomId)
+FrontendUI -> BackendAPI : POST /api/sessions/start
+BackendAPI -> Database : checkClassroomAndActiveSession()
+Database --> BackendAPI : AVAILABLE / no active session
+BackendAPI -> Database : save(ExamSession [ACTIVE]) & set Classroom IN_SESSION
+BackendAPI --> FrontendUI : 201 Created
+FrontendUI --> Proctor : Session started
+
+== 2. AI Monitoring & Alerts ==
+loop While session is ACTIVE
+    AIService -> AIService : analyzeFrame(yolov8n + best.pt + phone_best.pt)
+    alt Suspicious behaviour or phone detected
+        AIService -> BackendAPI : POST /api/ai/detections (X-AI-Key)
+        BackendAPI -> Database : save(Detection)
+        alt confidence >= 0.60 and suspicious and not duplicate
+            BackendAPI -> Database : save(Alert)
+        end
+        BackendAPI --> AIService : 201 Created
+    end
+    FrontendUI -> BackendAPI : GET /api/alerts (every 5s)
+    BackendAPI --> FrontendUI : alertsList
+    FrontendUI --> Proctor : Show alert notification
+end
+
+== 3. End Exam Session ==
+Proctor -> FrontendUI : End Session (sessionId)
+FrontendUI -> BackendAPI : PATCH /api/sessions/{id}/end
+BackendAPI -> Database : set Session ENDED & Classroom AVAILABLE
+BackendAPI --> FrontendUI : 200 OK
+FrontendUI --> Proctor : Session ended
+@enduml
