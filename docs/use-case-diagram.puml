@@ -33,6 +33,10 @@ rectangle "Invigi: AI Exam Proctoring System" {
   usecase "Validate Session\nand Camera" as D2
   usecase "Create Alert" as D3
   usecase "Discover Active\nSessions and Cameras" as D4
+  usecase "Enforce Role\nPermissions" as R1
+  usecase "Assign Camera\nto Classroom" as U6
+  usecase "View Available\nClassrooms" as P7
+  usecase "Control Access\nto Exam Data" as U7
 }
 
 User -- Login
@@ -47,7 +51,14 @@ Proctor -- P3
 Proctor -- P4
 Proctor -- P5
 Proctor -- P6
+Admin -- R1
+Proctor -- R1
+Admin -- U6
+Proctor -- P7
+Admin -- U7
 
+R1 ..> Login : <<include>>
+U7 ..> R1 : <<include>>
 P4 <.. P4a : <<extend>>
 P4 <.. P4b : <<extend>>
 D1 ..> D2 : <<include>>
